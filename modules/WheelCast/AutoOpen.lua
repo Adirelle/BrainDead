@@ -45,9 +45,16 @@ local function iterateBagItems()
 end
 
 local ITEMS = {
-	[5523] = 1,
+	-- Clams
+	[5523] = 1, -- Small Barnacled Clam
+	[5524] = 1, -- Thick-shelled Clam*
+	[7973] = 1, -- Big-mouth Clam
+	[15874] = 1, -- Soft-shelled Clam
+	--
+	[6352] = 3, -- Waterlogged Crate
+	[21150] = 3, -- Iron Bound Trunk
+	[21228] = 3, --  Mithril Bound Trunk
 }
-
 
 function mod:Test()
 	local freeSpace = C_Container.CalculateTotalNumberOfFreeBagSlots()
