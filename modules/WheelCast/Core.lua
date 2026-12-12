@@ -99,8 +99,10 @@ function mod:OnDisable()
 		)
 	end
 
-	self.tooltip:Hide()
-	self.anchor:Hide()
+	if not InCombatLockdown() then
+		self.tooltip:Hide()
+		self.anchor:Hide()
+	end
 
 	self:Debug("Disabled")
 end
@@ -126,7 +128,7 @@ function mod:IterateActiveModules()
 end
 
 function mod:Update(event)
-	if self.hold then return end
+	if self.hold or InCombatLockdown() then return end
 
 	local tooltip, button = self.tooltip, self.button
 
@@ -341,7 +343,7 @@ mod:SetDefaultModulePrototype(setmetatable(
 		end,
 
 		OnUnitEvent = function(self, event, unit)
-			if unit == self.unit then
+			if unit == self.unit and not InCombatLockdown() then
 				self:Update(event)
 			end
 		end

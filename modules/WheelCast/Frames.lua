@@ -107,6 +107,9 @@ button:SetScript("OnDragStop", function()
 end)
 
 function button:SetManyAttributes(...)
+	if InCombatLockdown() or UnitCastingInfo("player") or UnitChannelInfo("player") or IsStealthed() or IsMounted() then
+		return false
+	end
 	for i = 1, select("#", ...), 2 do
 		local att, val = select(i, ...)
 		self:SetAttribute(att, val)
@@ -129,13 +132,11 @@ function button:SetSpell(spellID, unitID)
 	if not spellCooldownInfo or spellCooldownInfo.isActive or spellCooldownInfo.isOnGCD then
 		return false
 	end
-	self:SetManyAttributes("type", "spell", "spell", spellID, "unit", unitID or nil)
-	return true
+	return self:SetManyAttributes("type", "spell", "spell", spellID, "unit", unitID or nil)
 end
 
 function button:SetMacroText(macrotext)
-	self:SetManyAttributes("type", "macro", "macrotext", macrotext)
-	return true
+	return self:SetManyAttributes("type", "macro", "macrotext", macrotext)
 end
 
 function button:Clear()
