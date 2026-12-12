@@ -52,7 +52,8 @@ local ITEMS = {
 	[15874] = 1, -- Soft-shelled Clam
 	--
 	[6352] = 3, -- Waterlogged Crate
-	[21150] = 3, -- Iron Bound Trunk
+	[21113] = 3, -- Iron Bound Trunk
+	[21150] = 3, -- Watertight Trunk
 	[21228] = 3, --  Mithril Bound Trunk
 }
 
