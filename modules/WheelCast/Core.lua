@@ -496,3 +496,22 @@ end
 function mod:IterateUnits()
 	return pairs(self.units)
 end
+
+function mod:CheckSpell(spellID, unitID)
+	if not self:IsSpellInRange(spellID, unitID) then
+		return false
+	end
+	local isUsable, insufficientPower = C_Spell.IsSpellUsable(spellID)
+	return isUsable and not insufficientPower
+end
+
+function mod:IsSpellInRange(spellID, unitID)
+	unitID = unitID or "player"
+	if not self.units[unitID] or not self.units[unitID].active then
+		return false
+	end
+	if UnitIsUnit(unitID, "player") then
+		return true
+	end
+	return not C_Spell.SpellHasRange(spellID) or C_Spell.IsSpellInRange(spellID, unitID) or false
+end

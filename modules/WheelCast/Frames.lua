@@ -118,14 +118,7 @@ function button:SetManyAttributes(...)
 end
 
 function button:SetSpell(spellID, unitID)
-	if UnitCastingInfo("player") or UnitChannelInfo("player") or IsStealthed() then
-		return false
-	end
-	local isUsable, insufficientPower = C_Spell.IsSpellUsable(spellID)
-	if not isUsable or insufficientPower then
-		return false
-	end
-	if unitID and unitID ~= "player" and C_Spell.IsSpellInRange(spellID, unitID) == false then
+	if not mod:CheckSpell(spellID, unitID) then
 		return false
 	end
 	local spellCooldownInfo = C_Spell.GetSpellCooldown(spellID)
