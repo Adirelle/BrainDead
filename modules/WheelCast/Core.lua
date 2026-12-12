@@ -304,7 +304,7 @@ end
 ------------------------------------------------------------------------------------------------------------------------
 
 mod:SetDefaultModuleState(false)
-mod:SetDefaultModuleLibraries('AceEvent-3.0')
+mod:SetDefaultModuleLibraries('AceEvent-3.0', 'AceTimer-3.0')
 mod:SetDefaultModulePrototype(setmetatable(
 	{
 		OnDisable = function(self)
@@ -345,6 +345,19 @@ mod:SetDefaultModulePrototype(setmetatable(
 		OnUnitEvent = function(self, event, unit)
 			if unit == self.unit and not InCombatLockdown() then
 				self:Update(event)
+			end
+		end,
+
+		ScheduleUpdate = function(self, delay)
+			if not delay or delay < 0 then
+				delay = 0
+			end
+			if self.updateTimerId and delay < self:TimeLeft(self.updateTimerId) then
+				self:CancelTimer(self.updateTimerId)
+				self.updateTimerId = nil
+			end
+			if delay > 0 then
+				self.updateTimerId = self:ScheduleTimer("Update", delay)
 			end
 		end
 	},
