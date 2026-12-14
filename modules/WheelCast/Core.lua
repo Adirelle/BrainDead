@@ -410,6 +410,35 @@ end
 
 ------------------------------------------------------------------------------------------------------------------------
 
+local new, del, delValues
+do
+	local pool = setmetatable({}, { __mode = "k" })
+
+	function new()
+		local t = next(pool)
+		if t then
+			pool[t] = nil
+			return t
+		else
+			return {}
+		end
+	end
+
+	function del(t)
+		wipe(t)
+		pool[t] = true
+	end
+
+	function delValues(t)
+		for _, v in pairs(t) do
+			del(v)
+		end
+		wipe(t)
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
 mod.units = {}
 local function iteratePlayerUnit(_, index)
 	if index == 0 then
@@ -450,21 +479,24 @@ function mod:ScanRoster(event)
 	if groupType ~= self.groupType then
 		self:Debug("changed group type", self.groupType, "=>", groupType)
 		self.groupType = groupType
-		wipe(self.units)
+		delValues(self.units)
 	end
 	for _, unitID in iterateGroupUnits, nil, 0 do
+		local unit = self.units[unitID]
 		if UnitExists(unitID) then
-			local unit, guid = self.units[unitID], UnitGUID(unitID)
+			local guid = UnitGUID(unitID)
 			if not unit then
-				self.units[unitID] = { guid = guid, id = unitID, name = UnitName(unitID) }
+				unit = new()
+				unit.guid, unit.unitID, unit.name = guid, unitID, UnitName(unitID)
 				self:Debug("unit added", self.units[unitID])
 			elseif guid ~= unit.guid then
 				unit.guid, unit.name = guid, UnitName(unitID)
 				self:Debug("unit changed", unit)
 			end
-		elseif self.units[unitID] then
+		elseif unit then
 			self:Debug("unit removed", self.units)
 			self.units[unitID] = nil
+			del(unit)
 		end
 	end
 	self:ScanUnits(self.units)
