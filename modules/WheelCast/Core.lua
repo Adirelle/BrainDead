@@ -30,6 +30,8 @@ function mod:OnInitialize()
 	self:RegisterDatabase({
 		profile = {
 			modules = { ["*"] = true },
+			stealthed = false,
+			mounted = false,
 			anchor = { point = "CENTER", x = 0, y = 0, locked = false },
 		}
 	})
@@ -159,13 +161,66 @@ end
 
 function mod:GetOptions()
 	local modList = {}
-	local options = {}
+	local options = {
+		modules = {
+			name = 'Modules',
+			type = 'multiselect',
+			order = 1,
+			get = function(_, name) return self.db.profile.modules[name] end,
+			set = function(_, name, enabled)
+				self.db.profile.modules[name] = enabled
+				if self:IsEnabled() then
+					local mod = self:GetModule(name)
+					if enabled then
+						mod:Enable()
+						mod:Update("OnConfigChanged")
+					else
+						mod:Disable()
+						self:Update("OnConfigChanged")
+					end
+				end
+			end,
+			values = modList,
+		},
 
-	for name, mod in self:IterateModules() do
-		local label = mod.uiName or addon.UnCamelCase(name)
+		stealthed = {
+			name = "Cast spells while stealthed",
+			type = "toggle",
+			order = -2,
+			get = function() return not self.db.profile.anchor.stealthed end,
+			set = function(_, stealthed)
+				self.db.profile.anchor.stealthed = stealthed
+			end,
+		},
+
+		mounted = {
+			name = "Cast spells while mounted",
+			type = "toggle",
+			order = -2,
+			get = function() return not self.db.profile.anchor.mounted end,
+			set = function(_, mounted)
+				self.db.profile.anchor.mounted = mounted
+			end,
+		},
+
+		anchor = {
+			name = "Show anchor",
+			type = "toggle",
+			order = -1,
+			width = "full",
+			get = function() return not self.db.profile.anchor.locked end,
+			set = function(_, show)
+				self.db.profile.anchor.locked = not show
+				self.anchor:SetShown(not self:IsEnabled() and show)
+			end,
+		},
+	}
+
+	for name, subMod in self:IterateModules() do
+		local label = subMod.uiName or addon.UnCamelCase(name)
 		modList[name] = label
 
-		local modOptions = mod.GetOptions and mod:GetOptions()
+		local modOptions = subMod.GetOptions and subMod:GetOptions()
 		if modOptions then
 			if not modOptions.name then
 				modOptions.name = label
@@ -180,39 +235,6 @@ function mod:GetOptions()
 			options[name] = modOptions
 		end
 	end
-
-	options.modules = {
-		name = 'Modules',
-		type = 'multiselect',
-		order = 1,
-		get = function(_, name) return self.db.profile.modules[name] end,
-		set = function(_, name, enabled)
-			self.db.profile.modules[name] = enabled
-			if self:IsEnabled() then
-				local mod = self:GetModule(name)
-				if enabled then
-					mod:Enable()
-					mod:Update("OnConfigChanged")
-				else
-					mod:Disable()
-					self:Update("OnConfigChanged")
-				end
-			end
-		end,
-		values = modList,
-	}
-
-	options.anchor = {
-		name = "Show anchor",
-		type = "toggle",
-		order = -1,
-		width = "full",
-		get = function() return not self.db.profile.anchor.locked end,
-		set = function(_, show)
-			self.db.profile.anchor.locked = not show
-			self.anchor:SetShown(not self:IsEnabled() and show)
-		end,
-	}
 
 	return options
 end
@@ -540,6 +562,16 @@ end
 
 function mod:IterateUnits()
 	return pairs(self.units)
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
+function mod:IsMounted()
+	return not self.db.profile.mounted and IsMounted()
+end
+
+function mod:IsStealthed()
+	return not self.db.profile.stealthed and IsStealthed()
 end
 
 function mod:CheckSpell(spellID, unitID)

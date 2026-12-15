@@ -107,7 +107,7 @@ button:SetScript("OnDragStop", function()
 end)
 
 function button:SetManyAttributes(...)
-	if InCombatLockdown() or UnitCastingInfo("player") or UnitChannelInfo("player") or IsStealthed() or IsMounted() then
+	if InCombatLockdown() or UnitCastingInfo("player") or UnitChannelInfo("player") or mod:IsStealthed() or mod:IsMounted() then
 		return false
 	end
 	for i = 1, select("#", ...), 2 do
