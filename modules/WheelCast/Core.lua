@@ -506,17 +506,18 @@ function mod:ScanRoster(event)
 	for _, unitID in iterateGroupUnits, nil, 0 do
 		local unit = self.units[unitID]
 		if UnitExists(unitID) then
-			local guid = UnitGUID(unitID)
+			local guid, name = UnitGUID(unitID), UnitName(unitID)
 			if not unit then
-				unit = new()
-				unit.guid, unit.unitID, unit.name = guid, unitID, UnitName(unitID)
-				self:Debug("unit added", self.units[unitID])
+				unit                          = new()
+				self.units[unitID]            = unit
+				unit.guid, unit.id, unit.name = guid, unitID, name
+				self:Debug("unit added", unitID, unit)
 			elseif guid ~= unit.guid then
-				unit.guid, unit.name = guid, UnitName(unitID)
-				self:Debug("unit changed", unit)
+				unit.guid, unit.name = guid, name
+				self:Debug("unit changed", unitID, unit)
 			end
 		elseif unit then
-			self:Debug("unit removed", self.units)
+			self:Debug("unit removed", unitID, self.units)
 			self.units[unitID] = nil
 			del(unit)
 		end
