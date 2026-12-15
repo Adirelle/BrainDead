@@ -64,6 +64,7 @@ function mod:GetOptions()
 		end,
 		values = function()
 			wipe(choices)
+			choices[false] = "None"
 			for _, tracking in iterateTrackingSpells() do
 				choices[tracking.spellID] = WheelCast.IconLine(tracking.texture, tracking.name)
 			end
