@@ -34,7 +34,7 @@ do
 	function mod:Update(event)
 		wipe(self.expectedAuras)
 		local thorns = findThorns(self.expectedAuras)
-		if thorns ~= self.thorns then
+		if not WheelCast.IsSameSpell(thorns, self.thorns) then
 			self.findBuff = WheelCast.NewAuraFinder("HELPFUL", self.expectedAuras, 60)
 			self.thorns = thorns
 			self:Debug("thorns", self.thorns and self.thorns:GetSpellID(), '--', unpack(self.expectedAuras))
@@ -118,12 +118,12 @@ do
 		wipe(self.expectedAuras)
 		local mark = findMark(self.expectedAuras)
 		local gift = mark and findGift(self.expectedAuras)
-		if mark ~= self.mark or gift ~= self.gift then
+		if not WheelCast.IsSameSpell(mark, self.mark) or not WheelCast.IsSameSpell(gift, self.gift) then
 			self.findBuff = WheelCast.NewAuraFinder("HELPFUL", self.expectedAuras, 60)
 			self.mark, self.gift = mark, gift
+			self:Debug("motw", self.mark and self.mark:GetSpellID(), self.gift and self.gift:GetSpellID(), '--',
+				unpack(self.expectedAuras))
 		end
-		self:Debug(self.mark and self.mark:GetSpellID(), self.gift and self.gift:GetSpellID(), '--',
-			unpack(self.expectedAuras))
 
 		for _, unit in WheelCast:IterateUnits() do
 			self:ScanUnit(event, unit)

@@ -551,12 +551,19 @@ function mod:CheckSpell(spellID, unitID)
 end
 
 function mod:IsSpellInRange(spellID, unitID)
-	unitID = unitID or "player"
-	if not self.units[unitID] or not self.units[unitID].active then
-		return false
-	end
-	if UnitIsUnit(unitID, "player") then
+	if not unitID or UnitIsUnit(unitID, "player") then
 		return true
 	end
-	return not C_Spell.SpellHasRange(spellID) or C_Spell.IsSpellInRange(spellID, unitID) or false
+	return self.units[unitID] and self.units[unitID].active and
+		(not C_Spell.SpellHasRange(spellID) or C_Spell.IsSpellInRange(spellID, unitID) or false)
+end
+
+function mod.IsSameSpell(a, b)
+	if a == nil and b == nil then
+		return true
+	elseif a == nil or b == nil then
+		return false
+	else
+		return a:GetSpellID() == b:GetSpellID()
+	end
 end
