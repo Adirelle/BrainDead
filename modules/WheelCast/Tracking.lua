@@ -20,6 +20,10 @@ end
 
 function mod:OnEnable()
 	self:RegisterEvent('MINIMAP_UPDATE_TRACKING', "Update")
+	if WheelCast.playerClass == "DRUID" then
+		self:RegisterEvent("UPDATE_SHAPESHIFT_FORM", "Update")
+	end
+
 	self:Debug("Enabled")
 end
 
@@ -45,7 +49,7 @@ function mod:Test()
 	for _, tracking, spellID in iterateTrackingSpells() do
 		if tracking.active then
 			return
-		elseif spellID == self.db.profile.tracking then
+		elseif spellID == self.db.profile.tracking and C_Spell.IsSpellUsable(spellID) then
 			return WheelCast.IconLine(tracking.texture, tracking.name), spellID
 		end
 	end
