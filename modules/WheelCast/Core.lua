@@ -32,7 +32,7 @@ function mod:OnInitialize()
 			modules = { ["*"] = true },
 			stealthed = false,
 			mounted = false,
-			anchor = { point = "CENTER", x = 0, y = 0, locked = false },
+			anchor = { point = "CENTER", x = 0, y = 0 },
 		}
 	})
 
@@ -69,10 +69,6 @@ function mod:OnEnable()
 	self:RegisterEvent("PLAYER_ROLES_ASSIGNED", "ScanRoster")
 	self:RegisterBucketEvent({ "UNIT_CONNECTION", "UNIT_HEALTH" }, 0.1, "ScanUnits")
 
-	local anchorDb = mod.db.profile.anchor
-	self.anchor:SetPoint(anchorDb.point, anchorDb.x, anchorDb.y)
-	self.anchor:SetShown(not anchorDb.locked)
-
 	self.hold = true
 
 	self:ScanRoster("OnEnable")
@@ -103,7 +99,6 @@ function mod:OnDisable()
 
 	if not InCombatLockdown() then
 		self.tooltip:Hide()
-		self.anchor:Hide()
 	end
 
 	self:Debug("Disabled")
@@ -203,17 +198,6 @@ function mod:GetOptions()
 			end,
 		},
 
-		anchor = {
-			name = "Show anchor",
-			type = "toggle",
-			order = -1,
-			width = "full",
-			get = function() return not self.db.profile.anchor.locked end,
-			set = function(_, show)
-				self.db.profile.anchor.locked = not show
-				self.anchor:SetShown(not self:IsEnabled() and show)
-			end,
-		},
 	}
 
 	for name, subMod in self:IterateModules() do
