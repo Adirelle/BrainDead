@@ -146,7 +146,9 @@ end
 
 function mod:SetupAction(button)
 	for _, _, subMod in self:IterateActiveModules() do
-		if subMod:SetupAction(button) then
+		if (not IsStealthed() or subMod.stealthed) and
+			(not IsMounted() or subMod.mounted) and
+			subMod:SetupAction(button) then
 			return
 		end
 	end
@@ -177,27 +179,6 @@ function mod:GetOptions()
 			end,
 			values = modList,
 		},
-
-		stealthed = {
-			name = "Cast spells while stealthed",
-			type = "toggle",
-			order = -2,
-			get = function() return not self.db.profile.anchor.stealthed end,
-			set = function(_, stealthed)
-				self.db.profile.anchor.stealthed = stealthed
-			end,
-		},
-
-		mounted = {
-			name = "Cast spells while mounted",
-			type = "toggle",
-			order = -2,
-			get = function() return not self.db.profile.anchor.mounted end,
-			set = function(_, mounted)
-				self.db.profile.anchor.mounted = mounted
-			end,
-		},
-
 	}
 
 	for name, subMod in self:IterateModules() do
@@ -550,14 +531,6 @@ function mod:IterateUnits()
 end
 
 ------------------------------------------------------------------------------------------------------------------------
-
-function mod:IsMounted()
-	return not self.db.profile.mounted and IsMounted()
-end
-
-function mod:IsStealthed()
-	return not self.db.profile.stealthed and IsStealthed()
-end
 
 function mod:CheckSpell(spellID, unitID)
 	if not self:IsSpellInRange(spellID, unitID) then

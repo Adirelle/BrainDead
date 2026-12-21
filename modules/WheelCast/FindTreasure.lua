@@ -15,3 +15,5 @@ end
 
 local mod = WheelCast:NewSelfBuffModule('TrackTreasure', nil, 2481)
 mod.priority = 30
+mod.stealthed = true
+mod.mounted = true

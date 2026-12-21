@@ -15,6 +15,8 @@ local WheelCast              = addon.WheelCast
 local mod                    = WheelCast:NewModule('Scrap')
 mod.priority                 = 40
 mod.SetupAction              = mod.SetMacrotext
+mod.mounted                  = true
+mod.stealthed                = true
 
 local STANDARD_BAG_FAMILY_ID = 0
 

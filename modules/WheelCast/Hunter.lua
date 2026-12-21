@@ -64,7 +64,7 @@ do
 	end
 
 	function mod:Test()
-		if not next(self.aspects) or WheelCast:IsMounted() then return end
+		if not next(self.aspects) or IsMounted() then return end
 
 		if self.findBuff("player") then return end
 

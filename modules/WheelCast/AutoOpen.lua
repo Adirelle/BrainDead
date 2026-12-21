@@ -4,6 +4,8 @@ local WheelCast = addon.WheelCast
 
 local mod       = WheelCast:NewModule('AutoOpen')
 mod.priority    = 20
+mod.mounted     = true
+mod.stealthed   = true
 
 function mod:OnEnable()
 	self:RegisterEvent("BAG_UPDATE_DELAYED", "Update")

@@ -12,6 +12,8 @@ local WheelCast = addon.WheelCast
 local mod       = WheelCast:NewModule('Tracking')
 mod.priority    = 50
 mod.SetupAction = mod.SetSpell
+mod.stealthed   = true
+mod.mounted     = true
 
 function mod:OnInitialize()
 	self:RegisterDatabase()
