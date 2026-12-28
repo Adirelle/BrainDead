@@ -413,7 +413,7 @@ do
 	function proto:ScanSpellBook()
 		wipe(self.spellIDs)
 		local spell = self.findSpell(self.spellIDs)
-		if spell == self.spell then return end
+		if mod.IsSameSpell(spell, self.spell) then return end
 		self.spell = spell
 		self.findBuff = mod.NewAuraFinder("HELPFUL", self.spellIDs, self.minTimeRemaining)
 		if self.spell then
