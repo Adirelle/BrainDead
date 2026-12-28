@@ -19,6 +19,7 @@ do
 
 	function tooltip:Reanchor()
 		self:SetOwner(UIParent, "ANCHOR_NONE")
+		self:ClearAllPoints()
 		local db = mod.db.profile.anchor
 		self:SetPoint(db.point, UIParent, db.x, db.y)
 	end
