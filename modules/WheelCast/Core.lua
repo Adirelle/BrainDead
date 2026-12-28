@@ -144,14 +144,20 @@ function mod:Update(event)
 	self:Debug("Updated", event)
 end
 
+function mod:CanSetupAction(subMod)
+	if IsShiftKeyDown() then
+		return true
+	end
+	return (subMod.stealthed or not IsStealthed()) and (subMod.mounted or not IsMounted())
+end
+
 function mod:SetupAction(button)
 	for _, _, subMod in self:IterateActiveModules() do
-		if (not IsStealthed() or subMod.stealthed) and
-			(not IsMounted() or subMod.mounted) and
-			subMod:SetupAction(button) then
-			return
+		if self:CanSetupAction(subMod) and subMod:SetupAction(button) then
+			return true
 		end
 	end
+	return false
 end
 
 ------------------------------------------------------------------------------------------------------------------------
@@ -353,6 +359,34 @@ mod:SetDefaultModulePrototype(setmetatable(
 
 ------------------------------------------------------------------------------------------------------------------------
 
+function mod:CheckSpell(spellID, unitID)
+	if not self:IsSpellInRange(spellID, unitID) then
+		return false
+	end
+	local isUsable, insufficientPower = C_Spell.IsSpellUsable(spellID)
+	return isUsable and not insufficientPower
+end
+
+function mod:IsSpellInRange(spellID, unitID)
+	if not unitID or UnitIsUnit(unitID, "player") then
+		return true
+	end
+	return self.units[unitID] and self.units[unitID].active and
+		(not C_Spell.SpellHasRange(spellID) or C_Spell.IsSpellInRange(spellID, unitID) or false)
+end
+
+function mod.IsSameSpell(a, b)
+	if a == nil and b == nil then
+		return true
+	elseif a == nil or b == nil then
+		return false
+	else
+		return a:GetSpellID() == b:GetSpellID()
+	end
+end
+
+------------------------------------------------------------------------------------------------------------------------
+
 do
 	local super = mod.defaultModulePrototype
 	local proto = setmetatable({
@@ -528,32 +562,4 @@ end
 
 function mod:IterateUnits()
 	return pairs(self.units)
-end
-
-------------------------------------------------------------------------------------------------------------------------
-
-function mod:CheckSpell(spellID, unitID)
-	if not self:IsSpellInRange(spellID, unitID) then
-		return false
-	end
-	local isUsable, insufficientPower = C_Spell.IsSpellUsable(spellID)
-	return isUsable and not insufficientPower
-end
-
-function mod:IsSpellInRange(spellID, unitID)
-	if not unitID or UnitIsUnit(unitID, "player") then
-		return true
-	end
-	return self.units[unitID] and self.units[unitID].active and
-		(not C_Spell.SpellHasRange(spellID) or C_Spell.IsSpellInRange(spellID, unitID) or false)
-end
-
-function mod.IsSameSpell(a, b)
-	if a == nil and b == nil then
-		return true
-	elseif a == nil or b == nil then
-		return false
-	else
-		return a:GetSpellID() == b:GetSpellID()
-	end
 end
