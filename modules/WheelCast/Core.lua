@@ -13,7 +13,7 @@ local ab         = LibStub("AceBucket-3.0")
 local mod        = addon:NewModule('WheelCast', "AceBucket-3.0")
 addon.WheelCast  = mod
 
-mod.uiName       = "Cast thing with mouse wheel"
+mod.uiName       = "Mousewhell cast"
 
 mod.playerRace   = select(2, UnitRace("player"))
 mod.playerClass  = select(2, UnitClass("player"))
@@ -131,7 +131,6 @@ function mod:Update(event)
 
 	tooltip:ClearLines()
 	tooltip:Reanchor()
-	tooltip:AddLine("Chores")
 
 	button:Clear()
 
@@ -139,7 +138,7 @@ function mod:Update(event)
 		subMod:SetupTooltip(tooltip)
 	end
 
-	tooltip:SetShown(tooltip:NumLines() > 1)
+	tooltip:SetShown(tooltip:NumLines() > 0)
 
 	self:Debug("Updated", event)
 end
