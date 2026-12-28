@@ -9,8 +9,7 @@
 ## IconTexture: Interface\Icons\achievement_character_undead_male
 ## AddonCompartmentFunc: OpenBrainDeadConfig
 
-libs/LibStub.lua
-libs/CallbackHandler-1.0.lua
+libs\LibStub.lua
 
 BrainDead.lua
 
