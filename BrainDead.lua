@@ -39,47 +39,18 @@ end
 
 addon.UnCamelCase = UnCamelCase
 
-local function AddOptionPanel(mod, label, parent)
-	local options = mod.GetOptions and mod:GetOptions()
-	mod:Debug("options for", mod.name, mod.GetOptions, options)
-	if not options then return end
-
-	local group = {
-		name = label,
-		type = 'group',
-		args = options,
-	}
-	if mod.moduleName then
-		group.disabled = function() return not addon.db.profile.modules[mod.moduleName] end
-	end
-
-	AceConfig:RegisterOptionsTable(mod.name, group)
-
-	return AceConfigDialog:AddToBlizOptions(mod.name, label, parent)
+local optionId
+function OpenBrainDeadConfig()
+	Settings.OpenToCategory(optionId)
 end
-
--- To be replaced by an useful function in OnInitialize
-function OpenBrainDeadConfig() end
 
 local moduleList = {}
 
 function addon:OnInitialize()
 	self.db = LibStub('AceDB-3.0'):New('BraindDeadDB', DB_DEFAULTS, true)
 
-	-- Main options
-	local _, optionId = AddOptionPanel(self, addonName)
-	OpenBrainDeadConfig = function()
-		Settings.OpenToCategory(optionId)
-	end
-
-	-- Module options
-	for name, module in self:IterateModules() do
-		if not module.uiName then
-			module.uiName = UnCamelCase(name)
-		end
-		moduleList[name] = module.uiName
-		AddOptionPanel(module, module.uiName, addonName)
-	end
+	AceConfig:RegisterOptionsTable(addonName, self:GetOptions())
+	_, optionId = AceConfigDialog:AddToBlizOptions(addonName, addonName)
 
 	_G['SLASH_BRAINDEAD1'] = '/braindead'
 	_G.SlashCmdList.BRAINDEAD = OpenBrainDeadConfig
@@ -92,7 +63,7 @@ function addon:OnEnable()
 end
 
 function addon:GetOptions()
-	return {
+	local options = {
 		modules = {
 			name = 'Automatically ...',
 			type = 'multiselect',
@@ -121,7 +92,7 @@ function addon:GetOptions()
 			type = 'toggle',
 			get = function() return self.db.profile.afkwarning end,
 			set = function(_, value) self.db.profile.afkwarning = value end,
-			order = 20,
+			order = -20,
 		},
 		feedback = {
 			name = 'Feedback',
@@ -129,9 +100,28 @@ function addon:GetOptions()
 			type = 'toggle',
 			get = function() return self.db.profile.feedback end,
 			set = function(_, value) self.db.profile.feedback = value end,
-			order = 30,
+			order = -10,
 		},
 	}
+
+	for name, mod in self:IterateModules() do
+		moduleList[name] = mod.uiName or mod.name
+		local opts = mod.GetOptions and mod:GetOptions()
+		if opts then
+			if not opts.type then
+				opts = {
+					name   = mod.uiName or name,
+					type   = 'group',
+					inline = true,
+					args   = opts,
+				}
+			end
+			opts.disabled = function() return not self.db.profile.modules[name] end
+			options[name] = opts
+		end
+	end
+
+	return { name = addonName, type = 'group', args = options }
 end
 
 function addon.Feedback(self, ...)
