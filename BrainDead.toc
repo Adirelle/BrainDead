@@ -23,13 +23,3 @@ modules\QuietFishing.lua
 modules\Repair.lua
 modules\SellJunk.lua
 modules\ValidateQuest.lua
-
-modules\WheelCast\Core.Lua
-modules\WheelCast\Frames.lua
-modules\WheelCast\AutoOpen.lua
-modules\WheelCast\FindTreasure.lua
-modules\WheelCast\Druid.lua
-modules\WheelCast\Hunter.lua
-modules\WheelCast\AutoScrap.lua
-modules\WheelCast\MiniPet.lua
-modules\WheelCast\Tracking.lua
