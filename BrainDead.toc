@@ -5,7 +5,7 @@
 ## Author: Adirelle
 ## Version: @project-version@
 ## SavedVariables: BraindDeadDB
-## OptionalDeps: Ace3, AdiDebug, Scrap, Questie, ForeverFishing
+## OptionalDeps: Ace3, AdiDebug
 ## IconTexture: Interface\Icons\achievement_character_undead_male
 ## AddonCompartmentFunc: OpenBrainDeadConfig
 
@@ -18,8 +18,5 @@ modules\Plates.lua
 # modules\AcceptResurrection.lua
 # modules\AcceptSummon.lua
 # modules\PVPRelease.lua
-modules\QuestWatch.lua
-modules\QuietFishing.lua
 modules\Repair.lua
-modules\SellJunk.lua
 modules\ValidateQuest.lua
